@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ночной заплыв — РЕКОРД | Онлайн-табло и грамоты</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Montserrat & Inter (геометрический гротеск в духе Actay) + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              orange: '#FF5100',
+              orangeHover: '#E64800',
+              yellow: '#FDE021',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Montserrat', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Montserrat', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Фирменная палитра: светлая и тёмная темы */
+    :root {
+      --bg-page: #F3F5F8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EAECEF;
+      --bg-hover: #F0F2F6;
+      --border-color: #D6DCE5;
+      --text-main: #0E1116;
+      --text-muted: #5A6475;
+    }
+
+    html.dark {
+      --bg-page: #0E1116;
+      --bg-card: #161B22;
+      --bg-subtle: #1D232D;
+      --bg-hover: #1E2530;
+      --border-color: #232A36;
+      --text-main: #FFFFFF;
+      --text-muted: #93A0B4;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', 'Montserrat', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .text-muted { color: var(--text-muted); }
+    .border-theme { border-color: var(--border-color); }
+    .row-hover:hover { background-color: var(--bg-hover); }
+
+    .tabular-mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: livePulse 1.8s ease-in-out infinite; }
+
+    .cert-aspect {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+    }
+
+    .modal-backdrop { transition: opacity 0.22s ease; }
+    .modal-panel { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
+    .switch-track { transition: background-color 0.2s ease; }
+    .switch-thumb { transition: transform 0.2s ease; }
+
+    /* Чистый print CSS для альбомной печати A4 */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #0E1116 !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .print-only-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        z-index: 99999 !important;
+        background: #0E1116 !important;
+      }
+      .print-canvas-img {
+        display: block !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        width: auto !important;
+        height: 210mm !important;
+        object-fit: contain !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#FF5100]/30">
+
+  <!-- Уведомления (Toast вместо alert/confirm) -->
+  <div id="toast-container" class="no-print fixed top-3 right-3 z-[90] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- КОМПАКТНАЯ ШАПКА В ОДНУ СТРОКУ (БЕЗ БАННЕРА И ВКЛАДОК)     -->
+  <!-- ========================================================= -->
+  <header class="no-print sticky top-0 z-30 backdrop-blur-md bg-[var(--bg-card)]/95 border-b border-theme">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <!-- Официальный логотип РЕКОРД: 7 плоских штрихов на единой линии (#FF5100 -> #FDE021) -->
+        <div class="flex items-center gap-2 shrink-0">
+          <svg class="h-5 sm:h-6 w-auto shrink-0" viewBox="0 0 132 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="РЕКОРД">
+            <rect x="0"   y="19.5" width="14" height="3.8" fill="#FF5100" transform="rotate(0 7 21.4)" />
+            <rect x="18"  y="19.3" width="14" height="3.8" fill="#FF6605" transform="rotate(-8 25 21.2)" />
+            <rect x="36"  y="18.9" width="14" height="3.8" fill="#FF7C0B" transform="rotate(-16 43 20.8)" />
+            <rect x="54"  y="18.3" width="14" height="3.8" fill="#FE9410" transform="rotate(-24 61 20.2)" />
+            <rect x="72"  y="17.6" width="14" height="3.8" fill="#FEAE15" transform="rotate(-32 79 19.5)" />
+            <rect x="90"  y="16.8" width="14" height="3.8" fill="#FDC71B" transform="rotate(-40 97 18.7)" />
+            <rect x="108" y="15.8" width="14" height="4.0" fill="#FDE021" transform="rotate(-48 115 17.8)" />
+          </svg>
+          <span class="font-display font-black text-base sm:text-lg tracking-wide leading-none text-[var(--text-main)]">РЕКОРД</span>
+        </div>
+
+        <span class="h-5 w-px bg-[var(--border-color)] shrink-0"></span>
+        <span class="text-xs sm:text-sm font-bold text-muted truncate">Ночной заплыв</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="status-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full surface-subtle">
+          <span id="status-dot" class="live-dot w-2 h-2 rounded-full bg-[#FDE021] inline-block"></span>
+          <span id="status-text" class="tabular-mono text-[10px] sm:text-[11px] font-bold tracking-wider">ДЕМО</span>
+        </div>
+        <span id="relative-updated" class="hidden sm:inline text-[11px] font-medium text-muted">
+          Обновлено только что
+        </span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- ОСНОВНОЙ ЭКРАН: ВЫБОР СОРЕВНОВАНИЯ, ПОИСК, ФИЛЬТРЫ        -->
+  <!-- ========================================================= -->
+  <main class="no-print max-w-5xl mx-auto px-3 sm:px-5 pt-3 sm:pt-4 pb-6 space-y-3">
+
+    <!-- Выбор соревнования из подключённой таблицы (на главной странице) -->
+    <div id="main-mts-comp-wrap" class="hidden flex flex-col sm:flex-row sm:items-center gap-2 surface-card rounded-xl px-3.5 py-2">
+      <div class="flex items-center gap-2 shrink-0 text-xs font-bold uppercase tracking-wider text-[#FF5100]">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Соревнование:</span>
+      </div>
+      <select
+        id="main-mts-comp-select"
+        onchange="selectMtsCompetition(this.value)"
+        class="w-full sm:flex-1 surface-subtle focus:border-[#FF5100] rounded-lg px-3 py-1.5 text-sm font-bold outline-none cursor-pointer transition"
+      ></select>
+    </div>
+
+    <!-- Поиск и горизонтальные чипсы дистанций -->
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+      <div class="relative w-full sm:w-72 shrink-0">
+        <svg class="w-4 h-4 text-[#FF5100] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Поиск по ФИО или номеру..."
+          oninput="renderProtocol()"
+          class="w-full surface-card focus:border-[#FF5100] rounded-xl pl-10 pr-9 py-2.5 text-sm font-medium outline-none transition placeholder:text-[var(--text-muted)]"
+        />
+        <button
+          id="clear-search-btn"
+          type="button"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-[#FF5100] cursor-pointer"
+          title="Очистить поиск"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="distance-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+    </div>
+
+    <!-- Таблица протокола (Desktop) -->
+    <div class="hidden md:block surface-card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr id="protocol-thead-row" class="border-b border-theme text-[11px] font-bold uppercase tracking-wider text-muted surface-subtle"></tr>
+          </thead>
+          <tbody id="protocol-tbody" class="divide-y divide-[var(--border-color)]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Компактные карточки протокола (Mobile) -->
+    <div id="protocol-mobile-list" class="md:hidden flex flex-col gap-2"></div>
+
+    <!-- Пустое состояние -->
+    <div id="protocol-empty" class="hidden surface-card rounded-2xl p-8 text-center">
+      <p class="text-sm font-bold">Участники не найдены</p>
+      <p class="text-xs text-muted mt-1">Измените поисковый запрос или выберите другую дистанцию.</p>
+    </div>
+
+    <!-- Компактная строка статуса под протоколом -->
+    <div class="flex items-center justify-between px-1 text-[11px] font-medium text-muted">
+      <span id="protocol-counter" class="tabular-mono">Показано: 0</span>
+      <span id="mobile-relative-updated" class="sm:hidden">Обновлено только что</span>
+      <span id="source-mode-hint" class="hidden sm:inline">Демо-данные • Владивосток</span>
+    </div>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ПОДВАЛ С НЕПРИМЕТНОЙ КНОПКОЙ НАСТРОЕК ОРГАНИЗАТОРА (⚙)    -->
+  <!-- ========================================================= -->
+  <footer class="no-print max-w-5xl mx-auto px-3 sm:px-5 pb-6 pt-1">
+    <div class="flex items-center justify-between border-t border-theme pt-3 text-[11px] text-muted">
+      <span>РЕКОРД • Владивосток • Ночной заплыв</span>
+      <button
+        type="button"
+        onclick="openSettingsModal()"
+        aria-label="Настройки организатора"
+        title="Настройки организатора"
+        class="p-2 rounded-lg text-muted hover:text-[#FF5100] hover:bg-[var(--bg-subtle)] transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО ГЕНЕРАЦИИ И ПЕЧАТИ ГРАМОТЫ (1600×1200 px)  -->
+  <!-- ========================================================= -->
+  <div id="cert-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5">
+    <div id="cert-backdrop" onclick="closeCertModal()" class="modal-backdrop opacity-0 absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div id="cert-panel" class="modal-panel opacity-0 scale-95 relative w-full max-w-4xl surface-card rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+
+      <!-- Заголовок -->
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-theme">
+        <div class="min-w-0">
+          <h2 class="font-display text-sm sm:text-base font-extrabold truncate">Грамота участника</h2>
+          <p id="cert-modal-subtitle" class="text-[11px] text-muted truncate"></p>
+        </div>
+        <button
+          type="button"
+          onclick="closeCertModal()"
+          class="p-2 rounded-lg surface-subtle hover:border-[#FF5100] text-muted hover:text-[#FF5100] transition cursor-pointer shrink-0"
+          title="Закрыть"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Canvas и сворачиваемая подгонка текста -->
+      <div class="p-3 sm:p-5 overflow-y-auto space-y-3">
+
+        <div class="cert-aspect rounded-xl overflow-hidden border border-theme bg-[#0E1116] shadow-xl">
+          <canvas id="cert-canvas" width="1600" height="1200" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Сворачиваемый блок «Подгонка текста» -->
+        <div class="surface-subtle rounded-xl overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleNudgePanel()"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold hover:text-[#FF5100] transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-[#FF5100]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              Подгонка текста
+            </span>
+            <svg id="nudge-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="nudge-panel" class="hidden px-3.5 pb-3.5 pt-1 border-t border-theme space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <label class="space-y-1">
+                <div class="flex justify-between font-semibold">
+                  <span class="text-muted">Смещение X</span>
+                  <span id="nudge-x-val" class="tabular-mono">0 px</span>
+                </div>
+                <input id="nudge-x" type="range" min="-160" max="160" step="2" value="0" oninput="updateNudge()" class="w-full accent-[#FF5100] cursor-pointer" />
+              </label>
+
+              <label class="space-y-1">
+                <div class="flex justify-between font-semibold">
+                  <span class="text-muted">Смещение Y</span>
+                  <span id="nudge-y-val" class="tabular-mono">0 px</span>
+                </div>
+                <input id="nudge-y" type="range" min="-160" max="160" step="2" value="0" oninput="updateNudge()" class="w-full accent-[#FF5100] cursor-pointer" />
+              </label>
+
+              <label class="space-y-1">
+                <div class="flex justify-between font-semibold">
+                  <span class="text-muted">Масштаб</span>
+                  <span id="nudge-scale-val" class="tabular-mono">100%</span>
+                </div>
+                <input id="nudge-scale" type="range" min="0.80" max="1.25" step="0.01" value="1" oninput="updateNudge()" class="w-full accent-[#FF5100] cursor-pointer" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                <input id="nudge-show-header" type="checkbox" onchange="updateNudge()" class="accent-[#FF5100] rounded cursor-pointer" />
+                <span>Показывать «НАГРАЖДАЕТСЯ» поверх своего фона</span>
+              </label>
+              <button type="button" onclick="resetNudge()" class="font-bold text-[#FF5100] hover:underline cursor-pointer">
+                Сбросить подгонку
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Футер модалки: Загрузка фона + Печать A4 + Скачать PNG -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-theme surface-subtle">
+        <div class="flex items-center gap-2">
+          <input id="modal-bg-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleBgFileUpload(event)" class="hidden" />
+          <button
+            type="button"
+            onclick="document.getElementById('modal-bg-file').click()"
+            class="flex-1 sm:flex-none px-3 py-2 rounded-xl surface-card hover:border-[#FF5100] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+            title="Загрузить чистый шаблон (PNG/JPG)"
+          >
+            <svg class="w-4 h-4 text-[#FF5100]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Свой фон</span>
+          </button>
+          <span id="modal-bg-badge" class="hidden sm:inline text-[11px] font-medium text-muted">Встроенный дизайн</span>
+        </div>
+
+        <div class="flex items-stretch sm:items-center gap-2">
+          <button
+            type="button"
+            onclick="printCertificate()"
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl surface-card hover:border-[#FF5100] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-[#FF5100]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Печать A4</span>
+          </button>
+          <button
+            type="button"
+            onclick="downloadCertificatePNG()"
+            class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-[#FF5100] hover:bg-[#E64800] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-[#FF5100]/20 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Скачать PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ПАНЕЛЬ НАСТРОЕК ОРГАНИЗАТОРА (BOTTOM SHEET / MODAL)       -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="no-print fixed inset-0 z-50 hidden items-end md:items-center justify-center md:p-4">
+    <div id="settings-backdrop" onclick="closeSettingsModal()" class="modal-backdrop opacity-0 absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div id="settings-panel" class="modal-panel translate-y-full md:translate-y-0 md:scale-95 md:opacity-0 relative w-full md:max-w-2xl max-h-[88vh] overflow-y-auto surface-card rounded-t-3xl md:rounded-2xl shadow-2xl border-t md:border border-theme">
+
+      <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-4 surface-card border-b border-theme">
+        <div>
+          <h2 class="font-display text-base font-extrabold">Настройки организатора</h2>
+          <p class="text-[11px] text-muted">Все параметры сохраняются локально в браузере</p>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="p-2 rounded-lg surface-subtle hover:border-[#FF5100] cursor-pointer" title="Закрыть">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm">
+
+        <!-- 1. Источник данных -->
+        <div class="surface-subtle rounded-2xl p-4 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#FF5100]">Источник данных</p>
+
+          <!-- Подключение онлайн-табло MultiSplit (MTSVIEW:) -->
+          <div class="space-y-2 pb-3 border-b border-theme">
+            <label for="cfg-mts-code" class="block text-[11px] font-bold">
+              Подключить табло (код <code>MTSVIEW:</code> из Google Таблицы)
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="cfg-mts-code" type="text" placeholder="MTSVIEW:eyJ1Ijoi..." class="flex-1 tabular-mono surface-card focus:border-[#FF5100] rounded-xl px-3.5 py-2 text-xs outline-none" />
+              <button type="button" onclick="connectMtsBoard()" class="px-4 py-2 rounded-xl bg-[#FF5100] hover:bg-[#E64800] text-white text-xs font-bold whitespace-nowrap cursor-pointer">Подключить табло</button>
+              <button id="cfg-mts-disconnect" type="button" onclick="disconnectMtsBoard()" class="hidden px-3 py-2 rounded-xl surface-card hover:border-red-500 text-xs font-bold text-red-400 whitespace-nowrap cursor-pointer">Отключить</button>
+            </div>
+            <div id="cfg-mts-comp-wrap" class="hidden">
+              <label for="cfg-mts-comp-select" class="block text-[11px] font-semibold text-muted mb-1">Выбор соревнования из таблицы</label>
+              <select id="cfg-mts-comp-select" onchange="selectMtsCompetition(this.value)" class="w-full surface-card focus:border-[#FF5100] rounded-xl px-3 py-2 text-xs outline-none cursor-pointer"></select>
+            </div>
+            <p id="cfg-mts-status" class="text-[11px] text-muted"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cfg-source-url" type="text" placeholder="Ссылка на опубликованный CSV из Google Таблицы..." class="flex-1 surface-card focus:border-[#FF5100] rounded-xl px-3.5 py-2 text-xs outline-none" />
+            <button type="button" onclick="connectDataSource()" class="px-4 py-2 rounded-xl bg-[#FF5100] hover:bg-[#E64800] text-white text-xs font-bold whitespace-nowrap cursor-pointer">Загрузить CSV</button>
+          </div>
+          <p id="cfg-source-status" class="text-[11px] text-muted"></p>
+
+          <div class="space-y-1.5">
+            <label for="cfg-raw-paste" class="block text-[11px] font-semibold text-muted">
+              Ручная вставка строк CSV / TSV (место, номер/№, ФИО, дистанция, категория, время, отставание, круг 1, круг 2...)
+            </label>
+            <textarea id="cfg-raw-paste" rows="3" placeholder="1;101;Иванов Александр;1000 м;М 30–39;14:23.45;—;03:32.10;03:36.32;03:38.76;03:36.27" class="w-full tabular-mono surface-card focus:border-[#FF5100] rounded-xl p-2.5 text-xs outline-none"></textarea>
+            <div class="flex justify-end">
+              <button type="button" onclick="applyManualPaste()" class="px-3.5 py-1.5 rounded-lg surface-card hover:border-[#FF5100] text-xs font-bold cursor-pointer">Применить строки</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Демо-режим и автообновление -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="surface-subtle rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold">Демонстрационный режим</p>
+              <p class="text-[11px] text-muted mt-0.5">Тестовый протокол Владивосток</p>
+            </div>
+            <button id="demo-toggle-btn" type="button" role="switch" aria-checked="true" onclick="toggleDemoMode()" class="switch-track w-11 h-6 rounded-full bg-[#FF5100] p-0.5 flex items-center cursor-pointer shrink-0">
+              <span id="demo-toggle-thumb" class="switch-thumb w-5 h-5 rounded-full bg-white shadow transform translate-x-5"></span>
+            </button>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold">Автообновление</p>
+              <button type="button" onclick="refreshNow()" class="text-[11px] font-bold text-[#FF5100] hover:underline cursor-pointer">Обновить сейчас</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-lg surface-card">
+              <button type="button" onclick="setRefreshInterval(0)"  id="int-btn-0"  class="py-1 rounded-md text-[11px] font-bold cursor-pointer bg-[#FF5100] text-white">Выкл</button>
+              <button type="button" onclick="setRefreshInterval(15)" id="int-btn-15" class="py-1 rounded-md text-[11px] font-bold cursor-pointer text-muted">15 с</button>
+              <button type="button" onclick="setRefreshInterval(30)" id="int-btn-30" class="py-1 rounded-md text-[11px] font-bold cursor-pointer text-muted">30 с</button>
+              <button type="button" onclick="setRefreshInterval(60)" id="int-btn-60" class="py-1 rounded-md text-[11px] font-bold cursor-pointer text-muted">60 с</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Внешний вид -->
+        <div class="surface-subtle rounded-2xl p-4 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider">Внешний вид</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold">Тема интерфейса</span>
+            <div class="inline-flex gap-1 p-1 rounded-lg surface-card">
+              <button id="theme-btn-dark" type="button" onclick="setPageTheme('dark')" class="px-3 py-1 rounded-md text-xs font-bold cursor-pointer bg-[#FF5100] text-white">Тёмная</button>
+              <button id="theme-btn-light" type="button" onclick="setPageTheme('light')" class="px-3 py-1 rounded-md text-xs font-bold cursor-pointer text-muted">Светлая</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold">Вид таблицы (ПК)</span>
+            <div class="inline-flex gap-1 p-1 rounded-lg surface-card">
+              <button id="view-btn-compact" type="button" onclick="setTableView('compact')" class="px-3 py-1 rounded-md text-xs font-bold cursor-pointer bg-[#FF5100] text-white">Компактный</button>
+              <button id="view-btn-extended" type="button" onclick="setTableView('extended')" class="px-3 py-1 rounded-md text-xs font-bold cursor-pointer text-muted">Расширенный</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Фон грамоты -->
+        <div class="surface-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#FF5100]">Фон грамоты (чистый шаблон 4:3)</p>
+            <button type="button" onclick="resetCustomBg()" class="text-[11px] font-bold text-muted hover:text-red-400 cursor-pointer">Сбросить фон</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cfg-bg-url" type="text" placeholder="Прямая URL-ссылка на картинку шаблона..." class="flex-1 surface-card focus:border-[#FF5100] rounded-xl px-3.5 py-2 text-xs outline-none" />
+            <button type="button" onclick="applyBgUrl()" class="px-4 py-2 rounded-xl bg-[#FF5100] hover:bg-[#E64800] text-white text-xs font-bold whitespace-nowrap cursor-pointer">Применить URL</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input id="cfg-bg-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleBgFileUpload(event)" class="hidden" />
+            <button type="button" onclick="document.getElementById('cfg-bg-file').click()" class="px-3.5 py-2 rounded-xl surface-card hover:border-[#FF5100] text-xs font-bold cursor-pointer">
+              Загрузить файл PNG/JPG
+            </button>
+            <span id="cfg-bg-status" class="text-[11px] text-muted">Встроенный дизайн</span>
+          </div>
+        </div>
+
+        <!-- 5. Служебное -->
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button type="button" onclick="copyBoardLink()" class="flex-1 px-4 py-2.5 rounded-xl surface-subtle hover:border-[#FF5100] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 text-[#FF5100]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Скопировать ссылку на табло
+          </button>
+          <button type="button" onclick="resetAllSettings()" class="px-4 py-2.5 rounded-xl surface-subtle hover:border-red-500 text-xs font-bold text-red-500 transition cursor-pointer">
+            Сбросить настройки
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрытый контейнер для чистой альбомной печати A4 -->
+  <div class="hidden print-only-wrapper">
+    <img id="print-image" class="print-canvas-img" alt="Грамота участника" />
+  </div>
+
+  <script>
+    /* =====================================================================
+     * 1. СОСТОЯНИЕ И РЕАЛИСТИЧНЫЕ ДЕМО-ДАННЫЕ (ВЛАДИВОСТОК)
+     * ===================================================================== */
+    const STORAGE_KEY = 'record_night_swim_v5';
+
+    const DEMO_DATA = [
+      {
+        place: 1, number: '101', name: 'Иванов Александр', distance: '1000 м', category: 'М 30–39', time: '14:23.45', gap: '',
+        laps: [
+          { label: 'Круг 1 (250 м)', value: '03:32.10' },
+          { label: 'Круг 2 (500 м)', value: '03:36.32' },
+          { label: 'Круг 3 (750 м)', value: '03:38.76' },
+          { label: 'Круг 4 (1000 м)', value: '03:36.27' },
+        ],
+      },
+      {
+        place: 2, number: '104', name: 'Морозов Алексей', distance: '1000 м', category: 'М 25–29', time: '14:41.12', gap: '',
+        laps: [
+          { label: 'Круг 1 (250 м)', value: '03:35.80' },
+          { label: 'Круг 2 (500 м)', value: '03:39.40' },
+          { label: 'Круг 3 (750 м)', value: '03:43.44' },
+          { label: 'Круг 4 (1000 м)', value: '03:42.48' },
+        ],
+      },
+      {
+        place: 3, number: '108', name: 'Соколова Екатерина', distance: '1000 м', category: 'Ж 25–34', time: '—', gap: '',
+        laps: [
+          { label: 'Круг 1 (250 м)', value: '03:44.05' },
+          { label: 'Круг 2 (500 м)', value: '03:47.85' },
+          { label: 'Круг 3 (750 м)', value: '03:48.51' },
+        ],
+      },
+      {
+        place: 1, number: '201', name: 'Волков Артём', distance: '500 м', category: 'М 18–29', time: '06:54.18', gap: '',
+        laps: [
+          { label: 'Круг 1 (250 м)', value: '03:24.50' },
+          { label: 'Круг 2 (500 м)', value: '03:29.68' },
+        ],
+      },
+      {
+        place: 2, number: '205', name: 'Новикова Мария', distance: '500 м', category: 'Ж Абсолют', time: '07:12.63', gap: '',
+        laps: [
+          { label: 'Круг 1 (250 м)', value: '03:33.15' },
+          { label: 'Круг 2 (500 м)', value: '03:39.48' },
+        ],
+      },
+      {
+        place: 1, number: '301', name: 'Лебедев Дмитрий', distance: 'Ирония судьбы 4×50 м', category: 'Команда', time: '02:14.32', gap: '',
+        laps: [
+          { label: 'Этап 1', value: '00:32.80' },
+          { label: 'Этап 2', value: '00:34.32' },
+          { label: 'Этап 3', value: '00:33.93' },
+          { label: 'Этап 4', value: '00:33.27' },
+        ],
+      },
+      {
+        place: 2, number: '304', name: 'Кузнецова Анна', distance: 'Ирония судьбы 4×50 м', category: 'Команда', time: '02:23.54', gap: '',
+        laps: [
+          { label: 'Этап 1', value: '00:35.10' },
+          { label: 'Этап 2', value: '00:36.78' },
+          { label: 'Этап 3', value: '00:36.04' },
+          { label: 'Этап 4', value: '00:35.62' },
+        ],
+      },
+      { place: 1, number: '401', name: 'Фёдоров Кирилл', distance: 'Тайный Санта 12×50 м', category: 'Эстафета', time: '07:45.10', gap: '', laps: [] },
+      { place: 1, number: '501', name: 'Ковалёв Никита', distance: 'Утиные гонки 25 м',    category: 'Абсолют',  time: '00:18.41', gap: '', laps: [] },
+      { place: 2, number: '504', name: 'Попова Виктория', distance: 'Утиные гонки 25 м',   category: 'Абсолют',  time: '00:19.27', gap: '', laps: [] },
+    ];
+
+    const state = {
+      participants: [...DEMO_DATA],
+      activeDistance: 'Все',
+      demoMode: true,
+      sourceUrl: '',
+      customRaw: '',
+      mtsCode: '',
+      mtsUrl: '',
+      mtsToken: '',
+      mtsCompId: '',
+      mtsPublicUrl: '',
+      mtsCompetitions: [],
+      refreshInterval: 0, // 0 = Выкл, 15, 30, 60 сек
+      refreshTimer: null,
+      pageTheme: 'dark',
+      tableView: 'compact',
+      activeCertParticipant: null,
+      lastUpdatedAt: Date.now(),
+
+      // Пользовательский фон грамоты
+      bgImageUrl: '',
+      bgImageObj: null,
+
+      // Подгонка текста внутри нижней правой плашки
+      nudgeX: 0,
+      nudgeY: 0,
+      nudgeScale: 1,
+      showHeaderOnCustomBg: false,
+    };
+
+    /* =====================================================================
+     * 2. УТИЛИТЫ: TOAST, LOCALSTORAGE, ВРЕМЯ, ПАРСЕР CSV/TSV И MTSVIEW
+     * ===================================================================== */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const accent = type === 'error' ? 'border-red-500' : type === 'success' ? 'border-emerald-500' : 'border-[#FF5100]';
+      el.className = `pointer-events-auto surface-card ${accent} px-3.5 py-2.5 rounded-xl shadow-xl text-xs font-bold transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 240);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function timeToSeconds(t) {
+      if (!t) return 999999;
+      const raw = String(t).replace(/\u00A0/g, ' ').trim();
+      const match = raw.match(/(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)/);
+      const clean = match ? match[1] : raw;
+      const parts = clean.replace(',', '.').split(':').map(Number);
+      if (parts.some(isNaN)) return 999999;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0];
+    }
+
+    function secondsToTime(totalSec) {
+      if (!isFinite(totalSec) || totalSec < 0 || totalSec >= 999999) return '—';
+      const totalCs = Math.round(totalSec * 100);
+      const hrs = Math.floor(totalCs / 360000);
+      const remHrs = totalCs % 360000;
+      const mins = Math.floor(remHrs / 6000);
+      const remMins = remHrs % 6000;
+      const secs = Math.floor(remMins / 100);
+      const cs = remMins % 100;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      const cc = String(cs).padStart(2, '0');
+      if (hrs > 0) return `${hrs}:${mm}:${ss}.${cc}`;
+      return `${mm}:${ss}.${cc}`;
+    }
+
+    function formatLapsCount(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} круг`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} круга`;
+      return `${n} кругов`;
+    }
+
+    function getEffectiveTimeInfo(p) {
+      const finishSec = timeToSeconds(p.time);
+      const hasValidFinish = p.time && String(p.time).trim() !== '—' && String(p.time).trim() !== '-' && finishSec < 999999;
+
+      if (Array.isArray(p.laps) && p.laps.length > 0) {
+        const validLaps = p.laps.filter(l => timeToSeconds(l.value) < 999999);
+        if (validLaps.length > 0) {
+          const totalSec = validLaps.reduce((sum, l) => sum + timeToSeconds(l.value), 0);
+          const lastSec = timeToSeconds(validLaps[validLaps.length - 1].value);
+
+          // Если нет итогового времени — показываем сумму всех кругов
+          if (!hasValidFinish) {
+            return {
+              time: secondsToTime(totalSec),
+              sec: totalSec,
+              label: formatLapsCount(validLaps.length),
+              isIntermediate: true,
+            };
+          }
+
+          // Если в колонке «Время» оказалось только время последнего круга — заменяем на сумму всех кругов
+          if (validLaps.length > 1 && Math.abs(finishSec - lastSec) < 0.01) {
+            return {
+              time: secondsToTime(totalSec),
+              sec: totalSec,
+              label: formatLapsCount(validLaps.length),
+              isIntermediate: false,
+            };
+          }
+        }
+      }
+
+      if (hasValidFinish) {
+        return { time: String(p.time).trim(), sec: finishSec, label: '', isIntermediate: false };
+      }
+      return { time: '—', sec: 999999, label: '', isIntermediate: false };
+    }
+
+    function formatGap(diffSec) {
+      if (!isFinite(diffSec) || diffSec <= 0.005) return '—';
+      if (diffSec < 60) return `+${diffSec.toFixed(2)} с`;
+      const mins = Math.floor(diffSec / 60);
+      const secs = (diffSec % 60).toFixed(2).padStart(5, '0');
+      return `+${mins}:${secs}`;
+    }
+
+    function updateHeaderStatusUI() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      const hint = document.getElementById('source-mode-hint');
+      if (state.demoMode) {
+        dot.className = 'live-dot w-2 h-2 rounded-full bg-[#FDE021] inline-block';
+        text.textContent = 'ДЕМО';
+        hint.textContent = 'Демо-данные • Владивосток';
+      } else {
+        dot.className = 'live-dot w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        text.textContent = 'LIVE';
+        hint.textContent = state.mtsUrl
+          ? 'Онлайн-табло MultiSplit'
+          : (state.sourceUrl ? 'Онлайн-источник CSV' : 'Ручной протокол');
+      }
+    }
+
+    function updateRelativeTimeLabel() {
+      const diffSec = Math.max(0, Math.floor((Date.now() - state.lastUpdatedAt) / 1000));
+      let label = 'Обновлено только что';
+      if (diffSec >= 10 && diffSec < 60) label = `Обновлено ${diffSec} сек назад`;
+      else if (diffSec >= 60) label = `Обновлено ${Math.floor(diffSec / 60)} мин назад`;
+      document.getElementById('relative-updated').textContent = label;
+      document.getElementById('mobile-relative-updated').textContent = label;
+    }
+
+    function isLapHeader(h) {
+      return /(круг|lap|сплит|split|отсечк|промеж|этап)/i.test(h);
+    }
+
+    function isTimeLike(val) {
+      return /\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?/.test(String(val || '').trim());
+    }
+
+    function mapRowsWithHeader(headers, rows) {
+      const rawHeaders = (headers || []).map(h => String(h || '').trim());
+      const header = rawHeaders.map(h => h.toLowerCase());
+      const find = (keys, fb) => {
+        const i = header.findIndex(h => keys.some(k => h.includes(k)));
+        return i >= 0 ? i : fb;
+      };
+      const map = {
+        place: find(['место', 'rank', 'pos'], 0),
+        number: find(['номер', '№', 'bib'], 1),
+        name: find(['фио', 'участник', 'имя', 'name'], 2),
+        distance: find(['дистанц', 'dist'], 3),
+        category: find(['катег', 'групп', 'cat'], 4),
+        time: find(['время', 'итог', 'рез', 'time'], 5),
+        gap: find(['отстав', 'gap', 'diff'], -1),
+      };
+
+      const usedCols = new Set(Object.values(map).filter(v => v >= 0));
+      const cleanRows = (rows || []).filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''));
+
+      // Определяем все колонки промежуточных кругов / отсечек
+      const lapIndices = [];
+      rawHeaders.forEach((h, i) => {
+        if (usedCols.has(i)) return;
+        if (isLapHeader(h)) {
+          lapIndices.push(i);
+          return;
+        }
+        const hasTime = cleanRows.some(r => isTimeLike(r[i]));
+        if (hasTime) lapIndices.push(i);
+      });
+
+      return cleanRows.map(r => {
+        const laps = [];
+        lapIndices.forEach((colIdx, n) => {
+          const val = String(r[colIdx] ?? '').trim();
+          if (!val || val === '—' || val === '-') return;
+          const label = rawHeaders[colIdx] || `Круг ${n + 1}`;
+          laps.push({ label, value: val });
+        });
+        return {
+          place: r[map.place] ?? '',
+          number: r[map.number] || '—',
+          name: r[map.name] || 'Участник',
+          distance: r[map.distance] || '1000 м',
+          category: r[map.category] || 'Абсолют',
+          time: r[map.time] || '—',
+          gap: map.gap >= 0 ? (r[map.gap] || '') : '',
+          laps,
+        };
+      });
+    }
+
+    function parseDelimitedText(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '').trim();
+      if (!clean) return [];
+      const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (!lines.length) return [];
+
+      const first = lines[0];
+      let delimiter = ',';
+      const tabC = (first.match(/\t/g) || []).length;
+      const semiC = (first.match(/;/g) || []).length;
+      const commaC = (first.match(/,/g) || []).length;
+      if (tabC >= semiC && tabC >= commaC && tabC > 0) delimiter = '\t';
+      else if (semiC > commaC) delimiter = ';';
+
+      const splitLine = (line) => {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === delimiter && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+          } else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      };
+
+      const rows = lines.map(splitLine);
+      const header = rows[0].map(h => h.toLowerCase());
+      const hasHeader = header.some(h =>
+        h.includes('место') || h.includes('номер') || h.includes('№') ||
+        h.includes('фио') || h.includes('имя') || h.includes('участник') ||
+        h.includes('дистанц') || h.includes('катег') || h.includes('время') ||
+        h.includes('отстав') || isLapHeader(h)
+      );
+
+      if (hasHeader) {
+        return mapRowsWithHeader(rows[0], rows.slice(1));
+      }
+      return rows
+        .filter(r => r.length >= 2 && r.some(Boolean))
+        .map(r => {
+          const laps = [];
+          for (let i = 7; i < r.length; i++) {
+            const v = String(r[i] ?? '').trim();
+            if (v && v !== '—' && v !== '-') laps.push({ label: `Круг ${i - 6}`, value: v });
+          }
+          return {
+            place: r[0] || '',
+            number: r[1] || '—',
+            name: r[2] || 'Участник',
+            distance: r[3] || '1000 м',
+            category: r[4] || 'Абсолют',
+            time: r[5] || '—',
+            gap: r[6] || '',
+            laps,
+          };
+        });
+    }
+
+    function parseMtsCode(raw) {
+      const text = String(raw || '').trim();
+      if (!text.startsWith('MTSVIEW:')) {
+        throw new Error('Код должен начинаться с MTSVIEW:');
+      }
+      let b64 = text.slice(8).trim().replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      let data;
+      try {
+        data = JSON.parse(atob(b64));
+      } catch (e) {
+        throw new Error('Не удалось расшифровать код MTSVIEW.');
+      }
+      if (!data.u || !data.t) {
+        throw new Error('В коде отсутствует URL (u) или токен (t).');
+      }
+      if (!/^https:\/\/script\.google\.com\/macros\/s\//.test(data.u)) {
+        throw new Error('Некорректный адрес Google Apps Script.');
+      }
+      return { raw: text, url: data.u, token: data.t };
+    }
+
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          demoMode: state.demoMode,
+          sourceUrl: state.sourceUrl,
+          customRaw: state.customRaw,
+          mtsCode: state.mtsCode,
+          mtsUrl: state.mtsUrl,
+          mtsToken: state.mtsToken,
+          mtsCompId: state.mtsCompId,
+          refreshInterval: state.refreshInterval,
+          pageTheme: state.pageTheme,
+          tableView: state.tableView,
+          nudgeX: state.nudgeX,
+          nudgeY: state.nudgeY,
+          nudgeScale: state.nudgeScale,
+          showHeaderOnCustomBg: state.showHeaderOnCustomBg,
+          bgImageUrl: state.bgImageUrl && state.bgImageUrl.length < 1800000 ? state.bgImageUrl : '',
+        }));
+      } catch (e) {}
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (typeof s.demoMode === 'boolean') state.demoMode = s.demoMode;
+        if (typeof s.sourceUrl === 'string') state.sourceUrl = s.sourceUrl;
+        if (typeof s.customRaw === 'string') state.customRaw = s.customRaw;
+        if (typeof s.mtsCode === 'string') state.mtsCode = s.mtsCode;
+        if (typeof s.mtsUrl === 'string') state.mtsUrl = s.mtsUrl;
+        if (typeof s.mtsToken === 'string') state.mtsToken = s.mtsToken;
+        if (typeof s.mtsCompId === 'string') state.mtsCompId = s.mtsCompId;
+        if (typeof s.refreshInterval === 'number') state.refreshInterval = s.refreshInterval;
+        if (s.pageTheme === 'light' || s.pageTheme === 'dark') state.pageTheme = s.pageTheme;
+        if (s.tableView === 'compact' || s.tableView === 'extended') state.tableView = s.tableView;
+        if (typeof s.nudgeX === 'number') state.nudgeX = s.nudgeX;
+        if (typeof s.nudgeY === 'number') state.nudgeY = s.nudgeY;
+        if (typeof s.nudgeScale === 'number') state.nudgeScale = s.nudgeScale;
+        if (typeof s.showHeaderOnCustomBg === 'boolean') state.showHeaderOnCustomBg = s.showHeaderOnCustomBg;
+        if (s.bgImageUrl) loadBackgroundImage(s.bgImageUrl, true);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+     * 3. ЗАГРУЗКА ПОЛЬЗОВАТЕЛЬСКОГО ФОНА ГРАМОТЫ
+     * ===================================================================== */
+    function loadBackgroundImage(src, silent = false) {
+      if (!src) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        state.bgImageUrl = src;
+        state.bgImageObj = img;
+        updateBgStatusUI();
+        persistSettings();
+        if (state.activeCertParticipant) drawCertificate();
+        if (!silent) showToast('Фон грамоты загружен', 'success');
+      };
+      img.onerror = () => {
+        if (!silent) showToast('Не удалось загрузить картинку. Проверьте ссылку или CORS.', 'error');
+      };
+      img.src = src;
+    }
+
+    function handleBgFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => loadBackgroundImage(e.target.result, false);
+      reader.onerror = () => showToast('Ошибка чтения файла', 'error');
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function applyBgUrl() {
+      const url = document.getElementById('cfg-bg-url').value.trim();
+      if (!url) { resetCustomBg(); return; }
+      loadBackgroundImage(url, false);
+    }
+
+    function resetCustomBg() {
+      state.bgImageUrl = '';
+      state.bgImageObj = null;
+      document.getElementById('cfg-bg-url').value = '';
+      updateBgStatusUI();
+      persistSettings();
+      if (state.activeCertParticipant) drawCertificate();
+      showToast('Возвращён встроенный дизайн грамоты', 'info');
+    }
+
+    function updateBgStatusUI() {
+      const label = state.bgImageObj ? 'Свой шаблон активен' : 'Встроенный дизайн';
+      document.getElementById('cfg-bg-status').textContent = label;
+      document.getElementById('modal-bg-badge').textContent = label;
+    }
+
+    /* =====================================================================
+     * 4. ПРОТОКОЛ УЧАСТНИКОВ, ДИНАМИЧЕСКИЕ ФИЛЬТРЫ И ПРОМЕЖУТОЧНЫЕ КРУГИ
+     * ===================================================================== */
+    function renderDistanceChips() {
+      const container = document.getElementById('distance-chips');
+      const preferred = [
+        '1000 м',
+        '500 м',
+        'Ирония судьбы 4×50 м',
+        'Тайный Санта 12×50 м',
+        'Утиные гонки 25 м',
+      ];
+      const fromData = [...new Set(state.participants.map(p => p.distance).filter(Boolean))];
+      fromData.sort((a, b) => {
+        const ia = preferred.indexOf(a), ib = preferred.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b, 'ru');
+      });
+
+      const list = ['Все', ...fromData];
+      if (!list.includes(state.activeDistance)) state.activeDistance = 'Все';
+
+      container.innerHTML = '';
+      list.forEach(dist => {
+        const isActive = dist === state.activeDistance;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = dist;
+        btn.className = isActive
+          ? 'shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-[#FF5100] text-white transition cursor-pointer'
+          : 'shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold surface-card text-muted hover:text-[var(--text-main)] hover:border-[#FF5100] transition cursor-pointer';
+        btn.onclick = () => {
+          state.activeDistance = dist;
+          renderDistanceChips();
+          renderProtocol();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function getRankBadge(place) {
+      const p = parseInt(String(place).replace(/[^\d]/g, ''), 10);
+      if (p === 1) return `<span class="tabular-mono inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#FDE021] text-[#0E1116] font-extrabold text-xs shadow-sm">1</span>`;
+      if (p === 2) return `<span class="tabular-mono inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CBD5E1] text-[#0E1116] font-extrabold text-xs">2</span>`;
+      if (p === 3) return `<span class="tabular-mono inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CD853F] text-white font-extrabold text-xs">3</span>`;
+      return `<span class="tabular-mono inline-flex items-center justify-center w-7 h-7 rounded-lg surface-subtle text-muted font-bold text-xs">${escapeHtml(place || '—')}</span>`;
+    }
+
+    function getLapRankBadge(rank) {
+      if (!rank) return '';
+      let cls = 'surface-subtle text-muted border border-theme';
+      if (rank === 1) cls = 'bg-[#FDE021] text-[#0E1116]';
+      else if (rank === 2) cls = 'bg-[#CBD5E1] text-[#0E1116]';
+      else if (rank === 3) cls = 'bg-[#CD853F] text-white';
+      return `<span class="tabular-mono inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-extrabold leading-none ${cls}" title="Промежуточное место после круга">${rank} место</span>`;
+    }
+
+    function computeIntermediateRanks(participants) {
+      const buckets = {};
+      participants.forEach((p, idx) => {
+        if (!Array.isArray(p.laps)) return;
+        const dist = String(p.distance || '').trim().toLowerCase();
+        p.laps.forEach(l => {
+          const sec = timeToSeconds(l.value);
+          if (!isFinite(sec) || sec >= 999999) return;
+          const bKey = `${dist}||${String(l.label || '').trim()}`;
+          if (!buckets[bKey]) buckets[bKey] = [];
+          buckets[bKey].push({ idx, sec });
+        });
+      });
+
+      const rankLookup = {};
+      Object.entries(buckets).forEach(([bKey, list]) => {
+        list.sort((a, b) => a.sec - b.sec);
+        let prevSec = null;
+        let currentRank = 0;
+        list.forEach((item, pos) => {
+          if (prevSec === null || Math.abs(item.sec - prevSec) > 0.0005) {
+            currentRank = pos + 1;
+            prevSec = item.sec;
+          }
+          rankLookup[`${item.idx}||${bKey}`] = currentRank;
+        });
+      });
+      return rankLookup;
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderProtocol();
+    }
+
+    function renderLapsBadges(laps, participantIdx, distance, rankLookup) {
+      if (!Array.isArray(laps) || laps.length === 0) return '';
+      const dist = String(distance || '').trim().toLowerCase();
+      return `
+        <div class="flex flex-wrap gap-1.5 mt-1.5">
+          ${laps.map(l => {
+            const labelKey = String(l.label || '').trim();
+            const rank = rankLookup[`${participantIdx}||${dist}||${labelKey}`] || null;
+            return `
+              <div class="surface-subtle rounded-lg px-2 py-1 flex items-center gap-1.5 text-[11px]">
+                <span class="text-muted font-semibold">${escapeHtml(l.label)}:</span>
+                <span class="tabular-mono font-bold text-[var(--text-main)]">${escapeHtml(l.value)}</span>
+                ${getLapRankBadge(rank)}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderProtocol() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !query);
+      updateHeaderStatusUI();
+
+      const leaderByDist = {};
+      state.participants.forEach(p => {
+        const info = getEffectiveTimeInfo(p);
+        if (!leaderByDist[p.distance] || info.sec < leaderByDist[p.distance]) {
+          leaderByDist[p.distance] = info.sec;
+        }
+      });
+
+      const lapRankLookup = computeIntermediateRanks(state.participants);
+
+      const filtered = state.participants
+        .map((p, idx) => ({ p, idx, info: getEffectiveTimeInfo(p) }))
+        .filter(({ p }) => {
+          const matchDist = state.activeDistance === 'Все' || p.distance === state.activeDistance;
+          const matchQ = !query || String(p.name).toLowerCase().includes(query) || String(p.number).toLowerCase().includes(query);
+          return matchDist && matchQ;
+        })
+        .sort((a, b) => {
+          if (state.activeDistance === 'Все' && a.p.distance !== b.p.distance) {
+            return a.p.distance.localeCompare(b.p.distance, 'ru');
+          }
+          const pa = parseInt(a.p.place, 10) || 9999;
+          const pb = parseInt(b.p.place, 10) || 9999;
+          if (pa !== pb) return pa - pb;
+          return a.info.sec - b.info.sec;
+        });
+
+      document.getElementById('protocol-counter').textContent = `Показано: ${filtered.length}`;
+      document.getElementById('protocol-empty').classList.toggle('hidden', filtered.length > 0);
+
+      const extended = state.tableView === 'extended';
+
+      document.getElementById('protocol-thead-row').innerHTML = `
+        <th class="py-3 px-4 w-16">Место</th>
+        <th class="py-3 px-3 w-16">№</th>
+        <th class="py-3 px-3">Участник и время по кругам</th>
+        <th class="py-3 px-3">Дистанция</th>
+        ${extended ? '<th class="py-3 px-3">Категория</th>' : ''}
+        <th class="py-3 px-3 w-36 text-right">Время</th>
+        ${extended ? '<th class="py-3 px-3 w-28 text-right">Отставание</th>' : ''}
+        <th class="py-3 px-4 w-32 text-right"></th>
+      `;
+
+      const tbody = document.getElementById('protocol-tbody');
+      const mobileList = document.getElementById('protocol-mobile-list');
+      tbody.innerHTML = '';
+      mobileList.innerHTML = '';
+
+      const awardSvg = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-3.5 2 .67-3.9L6 10.2l3.92-.57L12 6l2.08 3.63 3.92.57-3.17 2.9.67 3.9z" /></svg>`;
+
+      filtered.forEach(({ p, idx, info }) => {
+        const computedGap = p.gap ? p.gap : formatGap(info.sec - (leaderByDist[p.distance] ?? info.sec));
+        const laps = Array.isArray(p.laps) ? p.laps : [];
+        const lapsHtml = renderLapsBadges(laps, idx, p.distance, lapRankLookup);
+        const timeSubLabel = info.isIntermediate
+          ? `<div class="text-[10px] font-semibold text-[#FF5100] mt-0.5 whitespace-nowrap">за ${escapeHtml(info.label)}</div>`
+          : '';
+
+        const tr = document.createElement('tr');
+        tr.className = 'row-hover transition align-top';
+        tr.innerHTML = `
+          <td class="py-3 px-4">${getRankBadge(p.place)}</td>
+          <td class="py-3 px-3 tabular-mono text-xs font-bold text-muted pt-4">${escapeHtml(p.number)}</td>
+          <td class="py-3 px-3">
+            <div class="font-bold text-sm leading-tight">${escapeHtml(p.name)}</div>
+            ${lapsHtml}
+          </td>
+          <td class="py-3 px-3 text-xs font-semibold pt-4">${escapeHtml(p.distance)}</td>
+          ${extended ? `<td class="py-3 px-3 text-xs text-muted pt-4">${escapeHtml(p.category)}</td>` : ''}
+          <td class="py-3 px-3 text-right">
+            <div class="tabular-mono text-base font-extrabold leading-tight">${escapeHtml(info.time)}</div>
+            ${timeSubLabel}
+          </td>
+          ${extended ? `<td class="py-3 px-3 text-right tabular-mono text-xs font-semibold text-muted pt-4">${escapeHtml(computedGap)}</td>` : ''}
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button type="button" onclick="openCertModal(${idx})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF5100]/15 hover:bg-[#FF5100] text-[#FF5100] hover:text-white text-xs font-bold transition cursor-pointer">
+              ${awardSvg}<span>Грамота</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'surface-card rounded-xl p-3 flex flex-col gap-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${getRankBadge(p.place)}
+              <div class="min-w-0">
+                <p class="font-bold text-sm leading-tight truncate">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-muted mt-0.5 truncate">
+                  <span class="tabular-mono font-semibold">№${escapeHtml(p.number)}</span> • ${escapeHtml(p.distance)} • ${escapeHtml(p.category)}
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="tabular-mono text-base font-extrabold leading-tight">${escapeHtml(info.time)}</p>
+              ${timeSubLabel}
+              ${extended ? `<p class="tabular-mono text-[10px] text-muted mt-0.5">${escapeHtml(computedGap)}</p>` : ''}
+            </div>
+          </div>
+          ${laps.length ? `
+            <div class="pt-1.5 border-t border-theme">
+              ${lapsHtml}
+            </div>
+          ` : ''}
+          <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-theme">
+            <button type="button" onclick="openCertModal(${idx})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF5100]/15 hover:bg-[#FF5100] text-[#FF5100] hover:text-white text-[11px] font-bold transition cursor-pointer">
+              ${awardSvg}<span>Грамота</span>
+            </button>
+          </div>
+        `;
+        mobileList.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+     * 5. МОДАЛЬНОЕ ОКНО И CANVAS-ГЕНЕРАТОР ГРАМОТЫ (1600×1200 px, 4:3)
+     * ===================================================================== */
+    function openCertModal(index) {
+      const p = state.participants[index];
+      if (!p) return;
+      state.activeCertParticipant = p;
+      const info = getEffectiveTimeInfo(p);
+      document.getElementById('cert-modal-subtitle').textContent = `${p.name} • ${p.distance} • ${info.time}`;
+      syncNudgeUI();
+      updateBgStatusUI();
+
+      const modal = document.getElementById('cert-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        document.getElementById('cert-backdrop').classList.remove('opacity-0');
+        document.getElementById('cert-panel').classList.remove('opacity-0', 'scale-95');
+      });
+
+      drawCertificate();
+    }
+
+    function closeCertModal() {
+      document.getElementById('cert-backdrop').classList.add('opacity-0');
+      document.getElementById('cert-panel').classList.add('opacity-0', 'scale-95');
+      setTimeout(() => {
+        const modal = document.getElementById('cert-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    }
+
+    function toggleNudgePanel() {
+      document.getElementById('nudge-panel').classList.toggle('hidden');
+      document.getElementById('nudge-chevron').classList.toggle('rotate-180');
+    }
+
+    function syncNudgeUI() {
+      document.getElementById('nudge-x').value = state.nudgeX;
+      document.getElementById('nudge-y').value = state.nudgeY;
+      document.getElementById('nudge-scale').value = state.nudgeScale;
+      document.getElementById('nudge-show-header').checked = state.showHeaderOnCustomBg;
+      document.getElementById('nudge-x-val').textContent = `${state.nudgeX} px`;
+      document.getElementById('nudge-y-val').textContent = `${state.nudgeY} px`;
+      document.getElementById('nudge-scale-val').textContent = `${Math.round(state.nudgeScale * 100)}%`;
+    }
+
+    function updateNudge() {
+      state.nudgeX = parseInt(document.getElementById('nudge-x').value, 10) || 0;
+      state.nudgeY = parseInt(document.getElementById('nudge-y').value, 10) || 0;
+      state.nudgeScale = parseFloat(document.getElementById('nudge-scale').value) || 1;
+      state.showHeaderOnCustomBg = document.getElementById('nudge-show-header').checked;
+      syncNudgeUI();
+      persistSettings();
+      drawCertificate();
+    }
+
+    function resetNudge() {
+      state.nudgeX = 0;
+      state.nudgeY = 0;
+      state.nudgeScale = 1;
+      state.showHeaderOnCustomBg = false;
+      syncNudgeUI();
+      persistSettings();
+      drawCertificate();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawBuiltInCertificateBackground(ctx, W, H) {
+      const b = 60;
+      ctx.fillStyle = '#0B0E14';
+      ctx.fillRect(0, 0, W, H);
+
+      const drawStripeBar = (x, y, w, h, vertical = false) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        const step = 28;
+        const count = Math.ceil((vertical ? h : w) / step) + 6;
+        for (let i = -3; i < count; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#FF5100' : '#FDE021';
+          if (!vertical) {
+            ctx.beginPath();
+            ctx.moveTo(x + i * step, y + h);
+            ctx.lineTo(x + i * step + 12, y + h);
+            ctx.lineTo(x + i * step + 30, y);
+            ctx.lineTo(x + i * step + 18, y);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(x, y + i * step);
+            ctx.lineTo(x + w, y + i * step + 16);
+            ctx.lineTo(x + w, y + i * step + 28);
+            ctx.lineTo(x, y + i * step + 12);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      };
+
+      drawStripeBar(0, 0, W, b, false);
+      drawStripeBar(0, H - b, W, b, false);
+      drawStripeBar(0, b, b, H - b * 2, true);
+      drawStripeBar(W - b, b, b, H - b * 2, true);
+
+      const inner = ctx.createLinearGradient(b, b, b, H - b);
+      inner.addColorStop(0, '#070B12');
+      inner.addColorStop(0.40, '#0C1829');
+      inner.addColorStop(0.54, '#112942');
+      inner.addColorStop(1, '#08121E');
+      ctx.fillStyle = inner;
+      ctx.fillRect(b, b, W - b * 2, H - b * 2);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 42; i++) {
+        const sx = b + ((i * 197) % (W - b * 2));
+        const sy = b + 20 + ((i * 89) % (H * 0.30));
+        const sr = (i % 3 === 0) ? 2 : 1.1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      const horizonY = H * 0.45;
+      ctx.strokeStyle = 'rgba(255, 224, 130, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.50, horizonY);
+      ctx.lineTo(W - b, horizonY);
+      ctx.stroke();
+
+      for (let lx = W * 0.52; lx < W - b - 10; lx += 34) {
+        ctx.fillStyle = 'rgba(253, 224, 33, 0.55)';
+        ctx.beginPath();
+        ctx.arc(lx, horizonY - 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      [W * 0.65, W * 0.80].forEach(px => {
+        ctx.strokeStyle = 'rgba(255, 220, 150, 0.38)';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(px, horizonY + 18);
+        ctx.lineTo(px, horizonY - 125);
+        ctx.stroke();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(255, 220, 150, 0.22)';
+        for (let i = 1; i <= 7; i++) {
+          ctx.beginPath();
+          ctx.moveTo(px, horizonY - 118 + i * 10);
+          ctx.lineTo(px - i * 21, horizonY);
+          ctx.moveTo(px, horizonY - 118 + i * 10);
+          ctx.lineTo(px + i * 21, horizonY);
+          ctx.stroke();
+        }
+      });
+
+      for (let i = 0; i < 18; i++) {
+        const wy = H * 0.49 + i * 32;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 81, 0, 0.18)' : 'rgba(253, 224, 33, 0.08)';
+        ctx.lineWidth = i % 4 === 0 ? 2.6 : 1.6;
+        ctx.beginPath();
+        for (let x = b + 16; x < W - b - 16; x += 26) {
+          const dy = Math.sin((x + i * 52) * 0.015) * 9;
+          if (x === b + 16) ctx.moveTo(x, wy + dy);
+          else ctx.lineTo(x, wy + dy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 81, 0, 0.52)';
+      ctx.lineWidth = 3.5;
+      ctx.textAlign = 'right';
+      ctx.font = '900 225px Montserrat, sans-serif';
+      ctx.strokeText('РЕК', W - 108, 288);
+      ctx.strokeText('ОРД', W - 108, 492);
+      ctx.restore();
+
+      const colors = ['#FF5100', '#FF6605', '#FF7C0B', '#FE9410', '#FEAE15', '#FDC71B', '#FDE021'];
+      ctx.save();
+      ctx.translate(128, 128);
+      ctx.scale(1.5, 1.5);
+      for (let i = 0; i < 7; i++) {
+        ctx.save();
+        ctx.translate(i * 22 + 9, 22 - i * 1.1);
+        ctx.rotate(-(i * 8) * Math.PI / 180);
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(-9, -2.8, 18, 5.6);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 54px Montserrat, sans-serif';
+      ctx.fillText('РЕКОРД', 392, 172);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 32px Montserrat, sans-serif';
+      ctx.fillText('ВЛАДИВОСТОК', W - 128, 172);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 132px Montserrat, sans-serif';
+      ctx.fillText('ГРАМОТА', 124, 384);
+
+      ctx.fillStyle = '#FDE021';
+      ctx.font = '900 72px Montserrat, sans-serif';
+      ctx.fillText('НОЧНОЙ ЗАПЛЫВ', 128, 472);
+
+      const cx = W * 0.580;
+      const cy = H * 0.712;
+      const cw = W * (0.902 - 0.580);
+      const ch = H * (0.908 - 0.712);
+
+      const borderGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+      borderGrad.addColorStop(0, '#FF5100');
+      borderGrad.addColorStop(1, '#FDE021');
+
+      roundRect(ctx, cx, cy, cw, ch, 22);
+      ctx.fillStyle = 'rgba(13, 18, 26, 0.86)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = borderGrad;
+      ctx.stroke();
+    }
+
+    function drawAwardHeader(ctx, centerX, y, scale) {
+      ctx.save();
+      ctx.font = `800 ${Math.round(24 * scale)}px Montserrat, sans-serif`;
+      ctx.fillStyle = '#FF5100';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const label = 'НАГРАЖДАЕТСЯ';
+      const tw = ctx.measureText(label).width;
+      ctx.fillText(label, centerX, y);
+
+      const drawTinySlashes = (startX, dir) => {
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.translate(startX + dir * (i * 12 * scale), y);
+          ctx.rotate(-25 * Math.PI / 180);
+          ctx.fillStyle = '#FF5100';
+          ctx.fillRect(-2.2 * scale, -7 * scale, 4.4 * scale, 14 * scale);
+          ctx.restore();
+        }
+      };
+      drawTinySlashes(centerX - tw / 2 - 20 * scale, -1);
+      drawTinySlashes(centerX + tw / 2 + 20 * scale, 1);
+      ctx.restore();
+    }
+
+    function drawPill(ctx, cx, cy, pw, ph, borderColor, text, textColor, isMono, scale) {
+      const r = ph * 0.42;
+      roundRect(ctx, cx - pw / 2, cy - ph / 2, pw, ph, r);
+      ctx.fillStyle = 'rgba(15, 20, 28, 0.72)';
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, 2.8 * scale);
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      let fontSize = Math.round(25 * scale);
+      ctx.font = isMono
+        ? `800 ${fontSize}px "JetBrains Mono", monospace`
+        : `800 ${fontSize}px Montserrat, sans-serif`;
+      while (ctx.measureText(text).width > pw - 20 && fontSize > 13) {
+        fontSize -= 1;
+        ctx.font = isMono
+          ? `800 ${fontSize}px "JetBrains Mono", monospace`
+          : `800 ${fontSize}px Montserrat, sans-serif`;
+      }
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 1);
+    }
+
+    function drawCertificate() {
+      const canvas = document.getElementById('cert-canvas');
+      const p = state.activeCertParticipant;
+      if (!canvas || !p) return;
+
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const isCustom = Boolean(state.bgImageObj);
+      if (isCustom) {
+        ctx.drawImage(state.bgImageObj, 0, 0, W, H);
+      } else {
+        drawBuiltInCertificateBackground(ctx, W, H);
+      }
+
+      const ox = state.nudgeX;
+      const oy = state.nudgeY;
+      const sc = state.nudgeScale;
+
+      const cardCenterX = W * 0.741 + ox;
+      const headerY = H * 0.744 + oy;
+      const nameY = H * 0.800 + oy;
+      const pillY = H * 0.866 + oy;
+
+      if (!isCustom || state.showHeaderOnCustomBg) {
+        drawAwardHeader(ctx, cardCenterX, headerY, sc);
+      }
+
+      const maxNameW = W * 0.295 * sc;
+      let nameSize = Math.round(48 * sc);
+      ctx.font = `900 ${nameSize}px Montserrat, sans-serif`;
+      while (ctx.measureText(p.name).width > maxNameW && nameSize > 20) {
+        nameSize -= 2;
+        ctx.font = `900 ${nameSize}px Montserrat, sans-serif`;
+      }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.name, cardCenterX, nameY);
+
+      const info = getEffectiveTimeInfo(p);
+      const placeNum = parseInt(String(p.place).replace(/[^\d]/g, ''), 10);
+      const placeLabel = placeNum > 0 ? `${placeNum} МЕСТО` : 'ФИНИШЁР';
+
+      const pillH = H * 0.038 * sc;
+      drawPill(ctx, W * 0.643 + ox, pillY, W * 0.084 * sc, pillH, '#FF5100', p.distance || '—', '#FFFFFF', false, sc);
+      drawPill(ctx, W * 0.749 + ox, pillY, W * 0.096 * sc, pillH, '#CBD5E1', info.time || '—', '#FFFFFF', true, sc);
+      drawPill(ctx, W * 0.855 + ox, pillY, W * 0.091 * sc, pillH, '#FDE021', placeLabel, '#FDE021', false, sc);
+    }
+
+    function downloadCertificatePNG() {
+      const canvas = document.getElementById('cert-canvas');
+      const p = state.activeCertParticipant;
+      if (!canvas || !p) return;
+      drawCertificate();
+      const safeName = (p.name || 'uchastnik').trim().replace(/\s+/g, '_').replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]/g, '');
+      const filename = `gramota_${safeName}.png`;
+      try {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Скачано: ${filename}`, 'success');
+      } catch (e) {
+        showToast('Ошибка скачивания (ограничение CORS на внешнем URL фона).', 'error');
+      }
+    }
+
+    function printCertificate() {
+      const canvas = document.getElementById('cert-canvas');
+      const img = document.getElementById('print-image');
+      if (!canvas || !img) return;
+      drawCertificate();
+      try {
+        img.src = canvas.toDataURL('image/png');
+        setTimeout(() => window.print(), 120);
+      } catch (e) {
+        showToast('Для печати с внешним фоном загрузите файл шаблона с устройства.', 'error');
+      }
+    }
+
+    /* =====================================================================
+     * 6. НАСТРОЙКИ ОРГАНИЗАТОРА (BOTTOM SHEET / MODAL) И MTSVIEW
+     * ===================================================================== */
+    function openSettingsModal() {
+      syncSettingsUI();
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        document.getElementById('settings-backdrop').classList.remove('opacity-0');
+        document.getElementById('settings-panel').classList.remove('translate-y-full', 'md:scale-95', 'md:opacity-0');
+      });
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-backdrop').classList.add('opacity-0');
+      document.getElementById('settings-panel').classList.add('translate-y-full', 'md:scale-95', 'md:opacity-0');
+      setTimeout(() => {
+        const modal = document.getElementById('settings-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 240);
+    }
+
+    function setSwitchUI(btnId, thumbId, on) {
+      const btn = document.getElementById(btnId);
+      const thumb = document.getElementById(thumbId);
+      btn.setAttribute('aria-checked', String(on));
+      btn.classList.toggle('bg-[#FF5100]', on);
+      btn.classList.toggle('bg-slate-400/50', !on);
+      thumb.classList.toggle('translate-x-5', on);
+      thumb.classList.toggle('translate-x-0', !on);
+    }
+
+    function syncSettingsUI() {
+      setSwitchUI('demo-toggle-btn', 'demo-toggle-thumb', state.demoMode);
+      document.getElementById('cfg-mts-code').value = state.mtsCode;
+      document.getElementById('cfg-mts-disconnect').classList.toggle('hidden', !state.mtsUrl);
+      document.getElementById('cfg-source-url').value = state.sourceUrl;
+      document.getElementById('cfg-raw-paste').value = state.customRaw;
+      updateBgStatusUI();
+      renderMtsCompSelect();
+
+      [0, 15, 30, 60].forEach(sec => {
+        document.getElementById(`int-btn-${sec}`).className = sec === state.refreshInterval
+          ? 'py-1 rounded-md text-[11px] font-bold cursor-pointer bg-[#FF5100] text-white'
+          : 'py-1 rounded-md text-[11px] font-bold cursor-pointer text-muted';
+      });
+      ['dark', 'light'].forEach(t => {
+        document.getElementById(`theme-btn-${t}`).className = t === state.pageTheme
+          ? 'px-3 py-1 rounded-md text-xs font-bold cursor-pointer bg-[#FF5100] text-white'
+          : 'px-3 py-1 rounded-md text-xs font-bold cursor-pointer text-muted';
+      });
+      ['compact', 'extended'].forEach(v => {
+        document.getElementById(`view-btn-${v}`).className = v === state.tableView
+          ? 'px-3 py-1 rounded-md text-xs font-bold cursor-pointer bg-[#FF5100] text-white'
+          : 'px-3 py-1 rounded-md text-xs font-bold cursor-pointer text-muted';
+      });
+    }
+
+    function renderMtsCompSelect() {
+      const show = Boolean(state.mtsUrl && state.mtsCompetitions.length);
+      const sig = state.mtsCompetitions.map(c => c.id + ':' + c.name).join('|');
+      const optionsHtml = state.mtsCompetitions.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name || c.id)}</option>`
+      ).join('');
+
+      [
+        ['main-mts-comp-wrap', 'main-mts-comp-select'],
+        ['cfg-mts-comp-wrap', 'cfg-mts-comp-select'],
+      ].forEach(([wrapId, selId]) => {
+        const wrap = document.getElementById(wrapId);
+        const sel = document.getElementById(selId);
+        if (!wrap || !sel) return;
+        wrap.classList.toggle('hidden', !show);
+        if (!show) return;
+        if (sel.dataset.sig !== sig) {
+          sel.innerHTML = optionsHtml;
+          sel.dataset.sig = sig;
+        }
+        if (state.mtsCompId) sel.value = state.mtsCompId;
+      });
+    }
+
+    async function fetchMtsBoard(silent = false) {
+      if (!state.mtsUrl || !state.mtsToken) return;
+      const statusEl = document.getElementById('cfg-mts-status');
+      const params = new URLSearchParams({
+        action: 'getBoard',
+        token: state.mtsToken,
+        _ts: String(Date.now()),
+      });
+      if (state.mtsCompId) params.set('competitionId', state.mtsCompId);
+
+      try {
+        const res = await fetch(`${state.mtsUrl}?${params.toString()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Ошибка сервера таблицы');
+
+        state.mtsPublicUrl = data.publicUrl || '';
+        const comps = Array.isArray(data.competitions) ? data.competitions : [];
+        state.mtsCompetitions = comps;
+        renderMtsCompSelect();
+
+        if (!comps.length) {
+          state.participants = [];
+          state.demoMode = false;
+          renderDistanceChips();
+          renderProtocol();
+          statusEl.textContent = 'Подключено, но в таблице пока нет опубликованных протоколов.';
+          if (!silent) showToast('Табло подключено (ждём протокол)', 'info');
+          return;
+        }
+
+        const exists = comps.some(c => c.id === state.mtsCompId);
+        if (!state.mtsCompId || !exists) {
+          const sorted = [...comps].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          state.mtsCompId = sorted[0].id;
+          persistSettings();
+          if (!data.board) return fetchMtsBoard(silent);
+        }
+
+        if (data.board) {
+          const parsed = mapRowsWithHeader(data.board.headers || [], data.board.rows || []);
+          state.participants = parsed;
+          state.demoMode = false;
+          state.lastUpdatedAt = Date.now();
+          applyRefreshTimer();
+          updateRelativeTimeLabel();
+          renderDistanceChips();
+          renderProtocol();
+          syncSettingsUI();
+          persistSettings();
+          statusEl.textContent = `Подключено: ${data.board.name || 'Протокол'} (${parsed.length} зап.)`;
+          if (!silent) showToast(`Загружено: ${parsed.length} участников`, 'success');
+        }
+      } catch (err) {
+        statusEl.textContent = `Ошибка подключения: ${err.message}`;
+        if (!silent) showToast('Не удалось загрузить табло MultiSplit', 'error');
+      }
+    }
+
+    function connectMtsBoard() {
+      const raw = document.getElementById('cfg-mts-code').value.trim();
+      const statusEl = document.getElementById('cfg-mts-status');
+      try {
+        const conn = parseMtsCode(raw);
+        state.mtsCode = conn.raw;
+        state.mtsUrl = conn.url;
+        state.mtsToken = conn.token;
+        state.demoMode = false;
+        if (state.refreshInterval === 0) state.refreshInterval = 15;
+        persistSettings();
+        syncSettingsUI();
+        fetchMtsBoard(false);
+      } catch (e) {
+        statusEl.textContent = e.message;
+        showToast(e.message, 'error');
+      }
+    }
+
+    function disconnectMtsBoard() {
+      state.mtsCode = '';
+      state.mtsUrl = '';
+      state.mtsToken = '';
+      state.mtsCompId = '';
+      state.mtsPublicUrl = '';
+      state.mtsCompetitions = [];
+      if (state.refreshTimer) clearInterval(state.refreshTimer);
+      state.refreshTimer = null;
+      document.getElementById('cfg-mts-status').textContent = 'Табло отключено.';
+      if (!state.sourceUrl && !state.customRaw) {
+        state.demoMode = true;
+        state.participants = [...DEMO_DATA];
+      }
+      renderDistanceChips();
+      renderProtocol();
+      syncSettingsUI();
+      persistSettings();
+      showToast('Подключение MultiSplit сброшено', 'info');
+    }
+
+    function selectMtsCompetition(id) {
+      state.mtsCompId = id;
+      persistSettings();
+      renderMtsCompSelect();
+      fetchMtsBoard(false);
+    }
+
+    function setPageTheme(theme) {
+      state.pageTheme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      syncSettingsUI();
+      persistSettings();
+    }
+
+    function setTableView(view) {
+      state.tableView = view;
+      syncSettingsUI();
+      persistSettings();
+      renderProtocol();
+    }
+
+    function toggleDemoMode() {
+      state.demoMode = !state.demoMode;
+      if (state.demoMode) {
+        if (state.refreshTimer) clearInterval(state.refreshTimer);
+        state.refreshTimer = null;
+        state.participants = [...DEMO_DATA];
+        state.lastUpdatedAt = Date.now();
+        updateRelativeTimeLabel();
+        renderDistanceChips();
+        renderProtocol();
+        showToast('Включён демонстрационный режим', 'info');
+      } else if (state.mtsUrl && state.mtsToken) {
+        fetchMtsBoard(false);
+      } else if (state.sourceUrl) {
+        fetchRemoteData(state.sourceUrl, false);
+      } else if (state.customRaw) {
+        state.participants = parseDelimitedText(state.customRaw);
+        renderDistanceChips();
+        renderProtocol();
+      } else {
+        state.participants = [];
+        renderDistanceChips();
+        renderProtocol();
+      }
+      syncSettingsUI();
+      persistSettings();
+    }
+
+    function applyRefreshTimer() {
+      if (state.refreshTimer) clearInterval(state.refreshTimer);
+      state.refreshTimer = null;
+      if (state.refreshInterval > 0 && !state.demoMode) {
+        if (state.mtsUrl && state.mtsToken) {
+          state.refreshTimer = setInterval(() => fetchMtsBoard(true), state.refreshInterval * 1000);
+        } else if (state.sourceUrl) {
+          state.refreshTimer = setInterval(() => fetchRemoteData(state.sourceUrl, true), state.refreshInterval * 1000);
+        }
+      }
+    }
+
+    function setRefreshInterval(sec) {
+      state.refreshInterval = sec;
+      applyRefreshTimer();
+      syncSettingsUI();
+      persistSettings();
+      showToast(sec === 0 ? 'Автообновление выключено' : `Автообновление: каждые ${sec} сек`);
+    }
+
+    async function fetchRemoteData(url, silent = false) {
+      const statusEl = document.getElementById('cfg-source-status');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const parsed = parseDelimitedText(text);
+        if (!parsed.length) throw new Error('Пустой CSV');
+
+        state.participants = parsed;
+        state.demoMode = false;
+        state.lastUpdatedAt = Date.now();
+        applyRefreshTimer();
+        updateRelativeTimeLabel();
+        renderDistanceChips();
+        renderProtocol();
+        syncSettingsUI();
+        persistSettings();
+        statusEl.textContent = `Загружено записей: ${parsed.length}`;
+        if (!silent) showToast(`Обновлено: ${parsed.length} участников`, 'success');
+      } catch (e) {
+        statusEl.textContent = 'Ошибка загрузки CSV. Проверьте, что таблица опубликована в интернет.';
+        if (!silent) showToast('Не удалось загрузить CSV', 'error');
+      }
+    }
+
+    function connectDataSource() {
+      const url = document.getElementById('cfg-source-url').value.trim();
+      state.sourceUrl = url;
+      persistSettings();
+      if (!url) { document.getElementById('cfg-source-status').textContent = 'Ссылка очищена.'; return; }
+      fetchRemoteData(url, false);
+    }
+
+    function refreshNow() {
+      if (!state.demoMode && state.mtsUrl && state.mtsToken) fetchMtsBoard(false);
+      else if (state.sourceUrl && !state.demoMode) fetchRemoteData(state.sourceUrl, false);
+      else {
+        state.lastUpdatedAt = Date.now();
+        updateRelativeTimeLabel();
+        showToast('Протокол актуален', 'success');
+      }
+    }
+
+    function applyManualPaste() {
+      const raw = document.getElementById('cfg-raw-paste').value;
+      const parsed = parseDelimitedText(raw);
+      if (!parsed.length) { showToast('Не удалось распознать строки', 'error'); return; }
+      state.customRaw = raw;
+      state.participants = parsed;
+      state.demoMode = false;
+      state.lastUpdatedAt = Date.now();
+      updateRelativeTimeLabel();
+      renderDistanceChips();
+      renderProtocol();
+      syncSettingsUI();
+      persistSettings();
+      closeSettingsModal();
+      showToast(`Применено записей: ${parsed.length}`, 'success');
+    }
+
+    function copyBoardLink() {
+      try {
+        let link = window.location.href;
+        if (state.mtsCode) {
+          const base = state.mtsPublicUrl || window.location.href.split('#')[0];
+          link = `${base}#mts=${encodeURIComponent(state.mtsCode)}${state.mtsCompId ? '&c=' + encodeURIComponent(state.mtsCompId) : ''}`;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Ссылка на табло скопирована', 'success');
+      } catch (e) {
+        showToast('Не удалось скопировать ссылку', 'error');
+      }
+    }
+
+    function resetAllSettings() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      if (state.refreshTimer) clearInterval(state.refreshTimer);
+      state.demoMode = true;
+      state.sourceUrl = '';
+      state.customRaw = '';
+      state.mtsCode = '';
+      state.mtsUrl = '';
+      state.mtsToken = '';
+      state.mtsCompId = '';
+      state.mtsPublicUrl = '';
+      state.mtsCompetitions = [];
+      state.refreshInterval = 0;
+      state.refreshTimer = null;
+      state.pageTheme = 'dark';
+      state.tableView = 'compact';
+      state.activeDistance = 'Все';
+      state.bgImageUrl = '';
+      state.bgImageObj = null;
+      state.nudgeX = 0;
+      state.nudgeY = 0;
+      state.nudgeScale = 1;
+      state.showHeaderOnCustomBg = false;
+      state.participants = [...DEMO_DATA];
+      state.lastUpdatedAt = Date.now();
+      document.documentElement.classList.add('dark');
+      document.getElementById('cfg-mts-status').textContent = '';
+      syncSettingsUI();
+      renderDistanceChips();
+      renderProtocol();
+      updateRelativeTimeLabel();
+      showToast('Все настройки сброшены', 'info');
+    }
+
+    /* =====================================================================
+     * 7. ИНИЦИАЛИЗАЦИЯ
+     * ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+
+      // Автоматическое подключение из ссылки (#mts=MTSVIEW:... или ?mts=MTSVIEW:...)
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const search = new URLSearchParams(window.location.search);
+      const mtsParam = hash.get('mts') || search.get('mts');
+      const compParam = hash.get('c') || search.get('c');
+      if (mtsParam) {
+        try {
+          const conn = parseMtsCode(mtsParam);
+          state.mtsCode = conn.raw;
+          state.mtsUrl = conn.url;
+          state.mtsToken = conn.token;
+          if (compParam) state.mtsCompId = compParam;
+          state.demoMode = false;
+          if (state.refreshInterval === 0) state.refreshInterval = 15;
+          persistSettings();
+        } catch (e) {}
+      }
+
+      document.documentElement.classList.toggle('dark', state.pageTheme === 'dark');
+
+      if (!state.demoMode && state.mtsUrl && state.mtsToken) {
+        fetchMtsBoard(true);
+        applyRefreshTimer();
+      } else if (!state.demoMode && state.sourceUrl) {
+        fetchRemoteData(state.sourceUrl, true);
+        applyRefreshTimer();
+      } else if (!state.demoMode && state.customRaw) {
+        const parsed = parseDelimitedText(state.customRaw);
+        state.participants = parsed.length ? parsed : [...DEMO_DATA];
+      } else {
+        state.participants = [...DEMO_DATA];
+      }
+
+      renderDistanceChips();
+      renderProtocol();
+      updateRelativeTimeLabel();
+      setInterval(updateRelativeTimeLabel, 10000);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeCertModal();
+          closeSettingsModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
