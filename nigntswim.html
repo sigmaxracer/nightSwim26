@@ -1580,15 +1580,29 @@
       ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, cx, cy + 1);
+      const width = pw - 16 * scale;
+      const words = String(text).split(/\s+/);
+      if (!isMono && words.length > 1 && ctx.measureText(text).width > width) {
+        ctx.font = '800 ' + Math.floor(ph * 0.35) + 'px Montserrat, sans-serif';
+        let best = Infinity, lines;
+        for (let i = 1; i < words.length; i++) {
+          const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+          const longest = Math.max(...pair.map(line => ctx.measureText(line).width));
+          if (longest < best) { best = longest; lines = pair; }
+        }
+        ctx.fillText(lines[0], cx, cy - ph * 0.20, width);
+        ctx.fillText(lines[1], cx, cy + ph * 0.20, width);
+        return;
+      }
+      ctx.fillText(text, cx, cy + 1, width);
     }
 
     function getCompetitionName() {
-      if (state.mtsCompId && Array.isArray(state.mtsCompetitions)) {
-        const found = state.mtsCompetitions.find(c => c.id === state.mtsCompId);
-        if (found && found.name) return String(found.name).trim();
+      const selected = state.mtsCompetitions.find(c => String(c.id) === String(state.mtsCompId));
+      for (const raw of [selected?.name, state.boardName]) {
+        const name = String(raw || '').trim();
+        if (name && !/^(?:финиш|финиш[её]р|finish|finisher|протокол|[-—])$/i.test(name)) return name;
       }
-      if (state.boardName) return String(state.boardName).trim();
       return 'Ночной заплыв';
     }
 
@@ -1636,14 +1650,11 @@
       ctx.fillText(p.name, cardCenterX, nameY);
 
       const info = getEffectiveTimeInfo(p);
-      const compName = getCompetitionName();
-      const placeNum = parseInt(String(p.place).replace(/[^\d]/g, ''), 10);
-      const placeLabel = placeNum > 0 ? `${placeNum} МЕСТО` : compName.toUpperCase();
-
+      const competitionLabel = (p.competitionName || 'Ночной заплыв').toUpperCase();
       const pillH = H * 0.038 * sc;
       drawPill(ctx, W * 0.643 + ox, pillY, W * 0.084 * sc, pillH, '#FF5100', p.distance || '—', '#FFFFFF', false, sc);
       drawPill(ctx, W * 0.749 + ox, pillY, W * 0.096 * sc, pillH, '#CBD5E1', info.time || '—', '#FFFFFF', true, sc);
-      drawPill(ctx, W * 0.855 + ox, pillY, W * 0.091 * sc, pillH, '#FDE021', placeLabel, '#FDE021', false, sc);
+      drawPill(ctx, W * 0.855 + ox, pillY, W * 0.091 * sc, pillH, '#FDE021', competitionLabel, '#FDE021', false, sc);
     }
 
     function downloadCertificatePNG() {
@@ -1805,6 +1816,8 @@
         if (data.board) {
           state.boardName = data.board.name || '';
           const parsed = mapRowsWithHeader(data.board.headers || [], data.board.rows || []);
+          const competitionName = getCompetitionName();
+          parsed.forEach(p => { p.competitionName = competitionName; });
           state.participants = parsed;
           state.demoMode = false;
           state.lastUpdatedAt = Date.now();
