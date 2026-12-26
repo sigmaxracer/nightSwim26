@@ -1651,10 +1651,12 @@
 
       const info = getEffectiveTimeInfo(p);
       const competitionLabel = (p.competitionName || 'Ночной заплыв').toUpperCase();
+      const rank = Number(String(p.place ?? '').trim().match(/^[0-9]+/)?.[0]);
+      const placeLabel = rank > 0 ? rank + ' МЕСТО' : '—';
       const pillH = H * 0.038 * sc;
-      drawPill(ctx, W * 0.643 + ox, pillY, W * 0.084 * sc, pillH, '#FF5100', p.distance || '—', '#FFFFFF', false, sc);
-      drawPill(ctx, W * 0.749 + ox, pillY, W * 0.096 * sc, pillH, '#CBD5E1', info.time || '—', '#FFFFFF', true, sc);
-      drawPill(ctx, W * 0.855 + ox, pillY, W * 0.091 * sc, pillH, '#FDE021', competitionLabel, '#FDE021', false, sc);
+      drawPill(ctx, W * 0.653 + ox, pillY, W * 0.116 * sc, pillH, '#FF5100', competitionLabel, '#FFFFFF', false, sc);
+      drawPill(ctx, W * 0.767 + ox, pillY, W * 0.096 * sc, pillH, '#CBD5E1', info.time || '—', '#FFFFFF', true, sc);
+      drawPill(ctx, W * 0.862 + ox, pillY, W * 0.078 * sc, pillH, '#FDE021', placeLabel, '#FDE021', false, sc);
     }
 
     function downloadCertificatePNG() {
