@@ -654,6 +654,7 @@
       mtsCompId: '',
       mtsPublicUrl: '',
       mtsCompetitions: [],
+      boardName: '',
       refreshInterval: 0, // 0 = Выкл, 15, 30, 60 сек
       refreshTimer: null,
       pageTheme: 'dark',
@@ -1582,6 +1583,15 @@
       ctx.fillText(text, cx, cy + 1);
     }
 
+    function getCompetitionName() {
+      if (state.mtsCompId && Array.isArray(state.mtsCompetitions)) {
+        const found = state.mtsCompetitions.find(c => c.id === state.mtsCompId);
+        if (found && found.name) return String(found.name).trim();
+      }
+      if (state.boardName) return String(state.boardName).trim();
+      return 'Ночной заплыв';
+    }
+
     function drawCertificate() {
       const canvas = document.getElementById('cert-canvas');
       const p = state.activeCertParticipant;
@@ -1626,8 +1636,9 @@
       ctx.fillText(p.name, cardCenterX, nameY);
 
       const info = getEffectiveTimeInfo(p);
+      const compName = getCompetitionName();
       const placeNum = parseInt(String(p.place).replace(/[^\d]/g, ''), 10);
-      const placeLabel = placeNum > 0 ? `${placeNum} МЕСТО` : 'ФИНИШЁР';
+      const placeLabel = placeNum > 0 ? `${placeNum} МЕСТО` : compName.toUpperCase();
 
       const pillH = H * 0.038 * sc;
       drawPill(ctx, W * 0.643 + ox, pillY, W * 0.084 * sc, pillH, '#FF5100', p.distance || '—', '#FFFFFF', false, sc);
@@ -1792,6 +1803,7 @@
         }
 
         if (data.board) {
+          state.boardName = data.board.name || '';
           const parsed = mapRowsWithHeader(data.board.headers || [], data.board.rows || []);
           state.participants = parsed;
           state.demoMode = false;
@@ -1837,6 +1849,7 @@
       state.mtsCompId = '';
       state.mtsPublicUrl = '';
       state.mtsCompetitions = [];
+      state.boardName = '';
       if (state.refreshTimer) clearInterval(state.refreshTimer);
       state.refreshTimer = null;
       document.getElementById('cfg-mts-status').textContent = 'Табло отключено.';
@@ -2014,6 +2027,7 @@
       state.mtsCompId = '';
       state.mtsPublicUrl = '';
       state.mtsCompetitions = [];
+      state.boardName = '';
       state.refreshInterval = 0;
       state.refreshTimer = null;
       state.pageTheme = 'dark';
